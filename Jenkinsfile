@@ -2,15 +2,17 @@ pipeline {
     agent any
     environment {
         // Thay 'vugiakhoi' bằng username Docker Hub thật của bạn
-        DOCKER_IMAGE = "vugiakhoi1709/website-banmaytinh:latest"
+        DOCKER_IMAGE = "vugiakhoi73boop/website-banmaytinh:latest"
     }
     stages {
         stage('1. Lay Code tu GitHub') {
-            steps {
-                // Link repo GitHub của bạn
-                git branch: 'main', url: 'https://github.com/vugiakhoi/website-banmaytinh.git'
-            }
-        }
+    steps {
+        // Sửa lại đúng link repo của bạn và thêm credentialsId
+        git branch: 'main', 
+            credentialsId: 'github-token-id', 
+            url: 'https://github.com/vugiakhoi73-boop/web-ban-may-tinh.git'
+    }
+}
         stage('2. Build & Push Docker Image') {
             steps {
                 script {
@@ -18,7 +20,7 @@ pipeline {
                     sh "docker build -t ${DOCKER_IMAGE} ."
                     
                     // Login và Push lên Docker Hub bằng Credentials đã tạo ở bước trước
-                    withCredentials([usernamePassword(credentialsId: 'docker-hub-id', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
+                    withCredentials([usernamePassword(credentialsId: 'github-token-id', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
                         sh "echo $PASS | docker login -u $USER --password-stdin"
                         sh "docker push ${DOCKER_IMAGE}"
                     }
